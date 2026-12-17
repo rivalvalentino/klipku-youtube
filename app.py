@@ -216,6 +216,14 @@ def run_clip_job(job_id: str, url: str, start: float, end: float,
             "outtmpl": output_template,
             "download_ranges": download_range_func(None, [(start, end)]),
             "force_keyframes_at_cuts": True,
+            # Tanpa header ini googlevideo menolak FFmpeg dengan 403.
+            "external_downloader_args": {"ffmpeg_i": [
+                "-user_agent",
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/131.0.0.0 Safari/537.36",
+                "-headers", "Referer: https://www.youtube.com/\r\n",
+            ]},
             "progress_hooks": [progress_hook],
             "merge_output_format": "mp4" if fmt == "mp4" else fmt,
         }
