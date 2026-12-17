@@ -26,7 +26,7 @@ function Get-File($Url, $Destination) {
     Write-Host "Mengunduh $Url"
     $Curl = Get-Command curl.exe -ErrorAction SilentlyContinue
     if ($Curl) {
-        & curl.exe -L --retry 3 --retry-delay 2 -o $Destination $Url
+        & curl.exe -L --retry 3 --retry-delay 2 --retry-max-time 60 -o $Destination $Url
         if ($LASTEXITCODE -eq 0 -and (Test-Path $Destination)) { return }
         Write-Host "Unduhan lewat curl gagal, mencoba cara lain..."
     }
@@ -83,7 +83,7 @@ try {
         Write-Step "Mengunduh FFmpeg (sekali saja, sekitar 80 MB)"
         $FfmpegZip = Join-Path $Tools "ffmpeg.zip"
         $FfmpegExtract = Join-Path $Tools "ffmpeg-extract"
-        Get-File "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" $FfmpegZip
+        Get-File "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip" $FfmpegZip
         Expand-Archive -Path $FfmpegZip -DestinationPath $FfmpegExtract -Force
         $Found = Get-ChildItem -Path $FfmpegExtract -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
         if (-not $Found) { throw "ffmpeg.exe tidak ditemukan di paket unduhan." }
