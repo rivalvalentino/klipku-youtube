@@ -83,7 +83,7 @@ try {
         Write-Step "Mengunduh FFmpeg (sekali saja, sekitar 80 MB)"
         $FfmpegZip = Join-Path $Tools "ffmpeg.zip"
         $FfmpegExtract = Join-Path $Tools "ffmpeg-extract"
-        Get-File "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip" $FfmpegZip
+        Get-File "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-07-31-14-10/ffmpeg-n7.1.5-12-g1fdbca85aa-win64-gpl-7.1.zip" $FfmpegZip
         Expand-Archive -Path $FfmpegZip -DestinationPath $FfmpegExtract -Force
         $Found = Get-ChildItem -Path $FfmpegExtract -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
         if (-not $Found) { throw "ffmpeg.exe tidak ditemukan di paket unduhan." }
