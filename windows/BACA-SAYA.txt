@@ -1,0 +1,23 @@
+KlipKu - Ambil Klip Video YouTube (versi PC Windows)
+
+CARA MENJALANKAN
+1. Ekstrak ZIP ini ke folder mana saja, misalnya Desktop\KlipKu-PC.
+2. Klik dua kali "Klik-Untuk-Jalankan-KlipKu.bat".
+3. Jalan pertama butuh internet dan beberapa menit: script mengunduh Python,
+   Flask, yt-dlp, dan FFmpeg ke dalam folder ini saja (folder .tools dan .venv).
+   Tidak ada yang dipasang ke sistem dan tidak butuh hak administrator.
+4. Browser terbuka otomatis ke http://127.0.0.1:5000 (atau port bebas berikutnya).
+5. Tempel tautan YouTube, pilih waktu mulai/selesai, format, dan kualitas,
+   lalu buat dan unduh klipnya.
+6. Untuk berhenti, tutup jendela hitamnya atau tekan Ctrl+C di jendela itu.
+
+CATATAN
+- Aplikasi hanya bisa dibuka dari PC ini (127.0.0.1), tidak terekspos ke jaringan.
+- Jalan berikutnya tidak perlu mengunduh ulang, langsung terbuka.
+- Folder .tools dan .venv boleh dihapus untuk mengembalikan ruang disk;
+  jalan berikutnya akan mengunduh ulang.
+- Gunakan hanya untuk video milik sendiri atau yang kamu punya izin
+  mengunduh dan memotongnya.
+- Bila Windows menampilkan peringatan SmartScreen, pilih "More info" lalu
+  "Run anyway" hanya bila file ini kamu terima dari sumber yang kamu percaya.
+- Bila gagal, kirim tangkapan layar jendela hitamnya untuk dibantu perbaiki.
