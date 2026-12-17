@@ -9,6 +9,7 @@ mengunduh dan memotongnya.
 """
 from __future__ import annotations
 
+import base64
 import os
 import re
 import shutil
@@ -94,9 +95,36 @@ def format_duration(seconds: float | int | None) -> str:
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
+COOKIE_FILE = BASE_DIR / "youtube-cookies.txt"
+
+
+def prepare_cookie_file() -> Path | None:
+    """Tulis cookies YouTube dari variabel lingkungan, bila disediakan.
+
+    Isi YOUTUBE_COOKIES dengan teks cookies format Netscape, atau
+    YOUTUBE_COOKIES_B64 dengan versi base64-nya. Cookies hanya dibaca dari
+    lingkungan server dan tidak pernah ditampilkan aplikasi.
+    """
+    raw = os.environ.get("YOUTUBE_COOKIES", "").strip()
+    encoded = os.environ.get("YOUTUBE_COOKIES_B64", "").strip()
+    if encoded:
+        try:
+            raw = base64.b64decode(encoded).decode("utf-8", "replace").strip()
+        except Exception:
+            raw = ""
+    if not raw:
+        return None
+    COOKIE_FILE.write_text(raw + "\n", encoding="utf-8")
+    try:
+        COOKIE_FILE.chmod(0o600)
+    except OSError:
+        pass
+    return COOKIE_FILE
+
+
 def base_ydl_options() -> dict:
     """Opsi bersama; klien alternatif membantu saat IP server ditandai bot."""
-    return {
+    options = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
@@ -107,6 +135,10 @@ def base_ydl_options() -> dict:
             }
         },
     }
+    cookie_file = prepare_cookie_file()
+    if cookie_file:
+        options["cookiefile"] = str(cookie_file)
+    return options
 
 
 def fetch_info(url: str) -> dict:
@@ -233,7 +265,14 @@ def index():
 
 @app.get("/api/health")
 def health():
-    return jsonify(ok=True, ffmpeg=bool(shutil.which("ffmpeg")))
+    return jsonify(
+        ok=True,
+        ffmpeg=bool(shutil.which("ffmpeg")),
+        version=2,
+        youtube_cookies=bool(
+            os.environ.get("YOUTUBE_COOKIES") or os.environ.get("YOUTUBE_COOKIES_B64")
+        ),
+    )
 
 
 @app.post("/api/info")
