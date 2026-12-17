@@ -94,13 +94,23 @@ def format_duration(seconds: float | int | None) -> str:
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
-def fetch_info(url: str) -> dict:
-    options = {
+def base_ydl_options() -> dict:
+    """Opsi bersama; klien alternatif membantu saat IP server ditandai bot."""
+    return {
         "quiet": True,
         "no_warnings": True,
-        "skip_download": True,
         "noplaylist": True,
+        "force_ipv4": True,
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["tv_downgraded", "android_vr", "mweb", "web_embedded"],
+            }
+        },
     }
+
+
+def fetch_info(url: str) -> dict:
+    options = {**base_ydl_options(), "skip_download": True}
     with YoutubeDL(options) as ydl:
         info = ydl.extract_info(url, download=False)
     if info.get("_type") == "playlist":
@@ -159,9 +169,7 @@ def run_clip_job(job_id: str, url: str, start: float, end: float,
                 set_job(job_id, progress=90, message="Memproses hasil klip...")
 
         options = {
-            "quiet": True,
-            "no_warnings": True,
-            "noplaylist": True,
+            **base_ydl_options(),
             "format": format_selector,
             "outtmpl": output_template,
             "download_ranges": download_range_func(None, [(start, end)]),
