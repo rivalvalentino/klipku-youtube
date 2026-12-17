@@ -103,7 +103,7 @@ def base_ydl_options() -> dict:
         "force_ipv4": True,
         "extractor_args": {
             "youtube": {
-                "player_client": ["tv_downgraded", "android_vr", "mweb", "web_embedded"],
+                "player_client": ["mweb", "tv", "web_safari", "tv_downgraded", "android_vr"],
             }
         },
     }
