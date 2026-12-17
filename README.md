@@ -1,3 +1,13 @@
+---
+title: KlipKu YouTube
+emoji: ✂️
+colorFrom: red
+colorTo: gray
+sdk: docker
+app_port: 5000
+pinned: false
+---
+
 # KlipKu — Aplikasi Web Python Pengambil Klip YouTube
 
 Aplikasi web berbasis **Python (Flask)** untuk mengambil potongan video
