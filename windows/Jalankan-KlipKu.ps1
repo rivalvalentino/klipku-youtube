@@ -65,6 +65,15 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Gagal memasang Flask/yt-dlp." }
     }
 
+    # FFmpeg lama yang rusak/tidak lengkap dibuang dan diunduh ulang.
+    if (Test-Path $Ffmpeg) {
+        try { & $Ffmpeg -version *> $null; $FfmpegOk = ($LASTEXITCODE -eq 0) }
+        catch { $FfmpegOk = $false }
+        if (-not $FfmpegOk) {
+            Write-Step "FFmpeg lama tidak bisa jalan, mengunduh ulang"
+            Remove-Item (Split-Path $FfmpegDir -Parent) -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
     $SystemFfmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
     if (-not (Test-Path $Ffmpeg) -and -not $SystemFfmpeg) {
         Write-Step "Mengunduh FFmpeg (sekali saja, sekitar 80 MB)"
@@ -75,7 +84,7 @@ try {
         $Found = Get-ChildItem -Path $FfmpegExtract -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
         if (-not $Found) { throw "ffmpeg.exe tidak ditemukan di paket unduhan." }
         New-Item -ItemType Directory -Force -Path $FfmpegDir | Out-Null
-        Copy-Item (Join-Path $Found.DirectoryName "*.exe") $FfmpegDir -Force
+        Copy-Item (Join-Path $Found.DirectoryName "*") $FfmpegDir -Force
         Remove-Item $FfmpegZip -Force
         Remove-Item $FfmpegExtract -Recurse -Force
     }
