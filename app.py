@@ -177,15 +177,22 @@ def run_clip_job(job_id: str, url: str, start: float, end: float,
         cleanup_old_clips()
 
         height = {"360": 360, "480": 480, "720": 720, "1080": 1080}.get(quality)
+        # Hindari stream audio IAMF yang tidak dikenali FFmpeg di server;
+        # utamakan AAC (mp4a) yang selalu bisa digabung ke MP4.
+        audio = "bestaudio[ext=m4a][acodec^=mp4a]/bestaudio[acodec^=mp4a]/bestaudio[acodec=opus]"
         if fmt == "mp3":
-            format_selector = "bestaudio/best"
+            format_selector = f"{audio}/best"
         elif height:
             format_selector = (
-                f"bestvideo[height<={height}][ext=mp4]+bestaudio[ext=m4a]/"
+                f"bestvideo[height<={height}][ext=mp4][vcodec^=avc1]+{audio}/"
+                f"bestvideo[height<={height}][ext=mp4]+{audio}/"
                 f"best[height<={height}][ext=mp4]/best[height<={height}]/best"
             )
         else:
-            format_selector = "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
+            format_selector = (
+                f"bestvideo[ext=mp4][vcodec^=avc1]+{audio}/"
+                f"bestvideo[ext=mp4]+{audio}/best[ext=mp4]/best"
+            )
 
         output_template = str(CLIP_DIR / f"{job_id}.%(ext)s")
 
@@ -268,7 +275,7 @@ def health():
     return jsonify(
         ok=True,
         ffmpeg=bool(shutil.which("ffmpeg")),
-        version=2,
+        version=3,
         youtube_cookies=bool(
             os.environ.get("YOUTUBE_COOKIES") or os.environ.get("YOUTUBE_COOKIES_B64")
         ),
