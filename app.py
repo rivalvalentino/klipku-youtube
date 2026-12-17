@@ -220,12 +220,22 @@ def run_clip_job(job_id: str, url: str, start: float, end: float,
             "merge_output_format": "mp4" if fmt == "mp4" else fmt,
         }
         if fmt != "mp3" and edit.get("subtitle_on"):
-            options.update({
-                "writesubtitles": True,
-                "writeautomaticsub": True,
-                "subtitleslangs": ["id", "id-orig", "en", "en-orig"],
-                "subtitlesformat": "vtt/best",
-            })
+            # Unduh subtitel terpisah dan abaikan kegagalannya (mis. HTTP 429
+            # dari YouTube) agar klip tetap jadi tanpa subtitel.
+            try:
+                sub_options = {
+                    **base_ydl_options(),
+                    "skip_download": True,
+                    "outtmpl": output_template,
+                    "writesubtitles": True,
+                    "writeautomaticsub": True,
+                    "subtitleslangs": ["id", "id-orig", "en", "en-orig"],
+                    "subtitlesformat": "vtt/best",
+                }
+                with YoutubeDL(sub_options) as sub_ydl:
+                    sub_ydl.extract_info(url, download=True)
+            except Exception:
+                pass
         if fmt == "mp3":
             options["postprocessors"] = [{
                 "key": "FFmpegExtractAudio",
