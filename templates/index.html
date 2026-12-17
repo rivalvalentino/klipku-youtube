@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KlipKu — Ambil Klip Video YouTube</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="logo">▶</div>
+      <div>
+        <h1>KlipKu</h1>
+        <p>Ambil potongan video YouTube berdasarkan waktu mulai dan selesai.</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <label for="url">Tautan video YouTube</label>
+      <div class="row">
+        <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+        <button id="loadBtn" type="button">Muat Video</button>
+      </div>
+      <p id="infoStatus" class="hint"></p>
+
+      <div id="previewBox" class="preview hidden">
+        <div class="video-frame">
+          <iframe id="player" title="Pratinjau YouTube" allowfullscreen
+                  allow="accelerometer; autoplay; encrypted-media; picture-in-picture"></iframe>
+        </div>
+        <div>
+          <h2 id="videoTitle"></h2>
+          <p id="videoMeta" class="hint"></p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="start">Mulai (mm:ss)</label>
+          <input id="start" type="text" value="0:00" inputmode="numeric">
+          <input id="startRange" type="range" min="0" max="100" value="0">
+        </div>
+        <div>
+          <label for="end">Selesai (mm:ss)</label>
+          <input id="end" type="text" value="0:30" inputmode="numeric">
+          <input id="endRange" type="range" min="0" max="100" value="30">
+        </div>
+        <div>
+          <label for="format">Format hasil</label>
+          <select id="format">
+            <option value="mp4" selected>MP4 (video)</option>
+            <option value="webm">WebM (video)</option>
+            <option value="mp3">MP3 (audio saja)</option>
+          </select>
+        </div>
+        <div>
+          <label for="quality">Kualitas maksimal</label>
+          <select id="quality">
+            <option value="360">360p — paling ringan</option>
+            <option value="480">480p</option>
+            <option value="720" selected>720p — seimbang</option>
+            <option value="1080">1080p</option>
+            <option value="best">Terbaik</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="hint">Durasi klip: <strong id="clipDuration">30 detik</strong> (maksimal 10 menit).</p>
+      <button id="clipBtn" class="primary" type="button">✂ Buat Klip</button>
+
+      <div id="progressBox" class="hidden">
+        <div class="progress"><div id="progressBar"></div></div>
+        <p id="progressText" class="hint"></p>
+      </div>
+      <p id="result"></p>
+    </section>
+
+    <section class="card small">
+      <h2>Cara pakai</h2>
+      <ol>
+        <li>Tempel tautan YouTube, lalu klik <strong>Muat Video</strong> untuk pratinjau.</li>
+        <li>Tentukan waktu mulai dan selesai, format, dan kualitas.</li>
+        <li>Klik <strong>Buat Klip</strong>, tunggu prosesnya, lalu unduh hasilnya.</li>
+      </ol>
+      <p class="hint">Gunakan hanya untuk video milikmu sendiri atau yang kamu punya izin
+      untuk mengunduh dan memotongnya. File hasil klip di server dihapus otomatis
+      setelah 1 jam.</p>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

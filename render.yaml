@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: klipku-youtube
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health

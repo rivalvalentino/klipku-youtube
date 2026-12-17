@@ -1,0 +1,36 @@
+:root { --red:#d92d20; --ink:#171a21; --muted:#667085; --line:#e4e7ec; --bg:#f4f6fa; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+.wrap { max-width:880px; margin:0 auto; padding:32px 18px 56px; }
+header { display:flex; gap:16px; align-items:center; margin-bottom:22px; }
+.logo { width:58px; height:58px; border-radius:16px; background:var(--red); color:#fff;
+  display:grid; place-items:center; font-size:26px; box-shadow:0 8px 20px rgba(217,45,32,.3); }
+h1 { margin:0; font-size:32px; }
+header p { margin:4px 0 0; color:var(--muted); }
+.card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:24px; margin-bottom:18px;
+  box-shadow:0 4px 18px rgba(16,24,40,.05); }
+.card.small { color:#344054; }
+label { display:block; font-weight:600; margin:14px 0 7px; }
+input[type=url], input[type=text], select { width:100%; padding:12px 14px; border:1px solid #cfd4dc;
+  border-radius:10px; font-size:16px; background:#fff; }
+input[type=range] { width:100%; accent-color:var(--red); margin-top:8px; }
+.row { display:flex; gap:10px; }
+.row input { flex:1; }
+button { border:0; border-radius:10px; padding:12px 20px; font-size:16px; font-weight:700;
+  background:#eef1f6; color:var(--ink); cursor:pointer; white-space:nowrap; }
+button:hover { filter:brightness(.97); }
+button:disabled { opacity:.55; cursor:wait; }
+button.primary { background:var(--red); color:#fff; width:100%; margin-top:16px; padding:15px; font-size:18px; }
+.hint { color:var(--muted); }
+.hidden { display:none !important; }
+.preview { margin-top:18px; }
+.video-frame { aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; }
+.video-frame iframe { width:100%; height:100%; border:0; }
+.preview h2 { margin:14px 0 2px; font-size:20px; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; }
+.progress { height:14px; background:#eef1f6; border-radius:99px; overflow:hidden; margin-top:20px; }
+#progressBar { height:100%; width:0; background:var(--red); transition:width .4s; }
+#result a { display:inline-block; margin-top:10px; background:#027a48; color:#fff; text-decoration:none;
+  padding:13px 22px; border-radius:10px; font-weight:700; }
+.error { color:#b42318; font-weight:600; }
+@media (max-width:640px) { .grid { grid-template-columns:1fr; } .row { flex-direction:column; } }
