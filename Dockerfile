@@ -10,6 +10,6 @@ COPY --chown=user templates templates
 COPY --chown=user static static
 RUN mkdir -p clips && chown -R user:user /app
 USER user
-ENV HOME=/home/user PORT=5000
+ENV HOME=/home/user
 EXPOSE 5000
 CMD ["sh", "-c", "gunicorn --workers 1 --threads 8 --timeout 600 --bind 0.0.0.0:${PORT:-5000} app:app"]
