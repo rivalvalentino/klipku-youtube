@@ -131,10 +131,9 @@ def base_ydl_options() -> dict:
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
-        "force_ipv4": True,
         "extractor_args": {
             "youtube": {
-                "player_client": ["mweb", "tv", "web_safari", "tv_downgraded", "android_vr"],
+                "player_client": ["visionos"],
             }
         },
     }
@@ -214,59 +213,63 @@ def run_clip_job(job_id: str, url: str, start: float, end: float,
         # Ambil URL format terpilih, lalu potong sendiri dengan FFmpeg.
         # Jalur download_ranges yt-dlp gagal di Windows pengguna, sedangkan
         # FFmpeg langsung dengan header browser terbukti jalan.
-        with YoutubeDL({**base_ydl_options(),
-                        "format": format_selector}) as ydl:
-            info = ydl.extract_info(url, download=False)
-        title = info.get("title") or "klip-youtube"
-        formats = info.get("requested_formats") or [info]
-        urls = [f["url"] for f in formats if f.get("url")]
-        if not urls:
-            raise RuntimeError("URL video tidak ditemukan.")
-        if fmt != "mp3" and edit.get("subtitle_on"):
-            try:
-                sub_options = {
-                    **base_ydl_options(),
-                    "skip_download": True,
-                    "outtmpl": output_template,
-                    "writesubtitles": True,
-                    "writeautomaticsub": True,
-                    "subtitleslangs": ["id", "id-orig", "en", "en-orig"],
-                    "subtitlesformat": "vtt/best",
-                }
-                with YoutubeDL(sub_options) as sub_ydl:
-                    sub_ydl.extract_info(url, download=True)
-            except Exception:
-                pass
-        set_job(job_id, progress=30, message="Mengunduh potongan video...")
-        ua = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-              "AppleWebKit/537.36 (KHTML, like Gecko) "
-              "Chrome/131.0.0.0 Safari/537.36")
-        out_path = CLIP_DIR / f"{job_id}.{'mp3' if fmt == 'mp3' else 'mp4'}"
-        cmd = [shutil.which("ffmpeg") or "ffmpeg", "-hide_banner",
-               "-loglevel", "error", "-y"]
-        for u in urls:
-            cmd += ["-user_agent", ua,
-                    "-headers", "Referer: https://www.youtube.com/\r\n",
-                    "-ss", str(start), "-i", u]
-        cmd += ["-t", str(end - start)]
-        if fmt == "mp3":
-            cmd += ["-vn", "-codec:a", "libmp3lame", "-b:a", "192k"]
+        last_error = ""
+        for attempt in range(5):
+            with YoutubeDL({**base_ydl_options(),
+                            "format": format_selector}) as ydl:
+                info = ydl.extract_info(url, download=False)
+            title = info.get("title") or "klip-youtube"
+            formats = info.get("requested_formats") or [info]
+            urls = [f["url"] for f in formats if f.get("url")]
+            if not urls:
+                raise RuntimeError("URL video tidak ditemukan.")
+            if fmt != "mp3" and edit.get("subtitle_on"):
+                try:
+                    sub_options = {
+                        **base_ydl_options(),
+                        "skip_download": True,
+                        "outtmpl": output_template,
+                        "writesubtitles": True,
+                        "writeautomaticsub": True,
+                        "subtitleslangs": ["id", "id-orig", "en", "en-orig"],
+                        "subtitlesformat": "vtt/best",
+                    }
+                    with YoutubeDL(sub_options) as sub_ydl:
+                        sub_ydl.extract_info(url, download=True)
+                except Exception:
+                    pass
+            set_job(job_id, progress=30, message="Mengunduh potongan video...")
+            ua = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                  "AppleWebKit/537.36 (KHTML, like Gecko) "
+                  "Chrome/131.0.0.0 Safari/537.36")
+            out_path = CLIP_DIR / f"{job_id}.{'mp3' if fmt == 'mp3' else 'mp4'}"
+            cmd = [shutil.which("ffmpeg") or "ffmpeg", "-hide_banner",
+                   "-loglevel", "error", "-y"]
+            for u in urls:
+                cmd += ["-user_agent", ua,
+                        "-headers", "Referer: https://www.youtube.com/\r\n",
+                        "-ss", str(start), "-i", u]
+            cmd += ["-t", str(end - start)]
+            if fmt == "mp3":
+                cmd += ["-vn", "-codec:a", "libmp3lame", "-b:a", "192k"]
+            else:
+                for i in range(len(urls)):
+                    cmd += ["-map", f"{i}:v:0" if i == 0 and len(urls) > 1
+                            else f"{i}:a:0" if len(urls) > 1 else "0:v:0"]
+                if len(urls) == 1:
+                    cmd += ["-map", "0:a:0?"]
+                cmd += ["-c:v", "libx264", "-preset", "veryfast",
+                        "-crf", "20", "-c:a", "aac", "-b:a", "160k",
+                        "-movflags", "+faststart"]
+            cmd.append(str(out_path))
+            proc = subprocess.run(cmd, capture_output=True, text=True,
+                                  timeout=1800)
+            if proc.returncode != 0 or not out_path.exists():
+                last_error = (proc.stderr or "")[-400:]
+                continue
+            break
         else:
-            for i in range(len(urls)):
-                cmd += ["-map", f"{i}:v:0" if i == 0 and len(urls) > 1
-                        else f"{i}:a:0" if len(urls) > 1 else "0:v:0"]
-            if len(urls) == 1:
-                cmd += ["-map", "0:a:0?"]
-            cmd += ["-c:v", "libx264", "-preset", "veryfast",
-                    "-crf", "20", "-c:a", "aac", "-b:a", "160k",
-                    "-movflags", "+faststart"]
-        cmd.append(str(out_path))
-        proc = subprocess.run(cmd, capture_output=True, text=True,
-                              timeout=1800)
-        if proc.returncode != 0 or not out_path.exists():
-            raise RuntimeError(
-                "FFmpeg gagal memotong video: "
-                + (proc.stderr or "")[-400:])
+            raise RuntimeError("FFmpeg gagal memotong video: " + last_error)
         if fmt == "webm":
             webm_path = CLIP_DIR / f"{job_id}.webm"
             proc = subprocess.run(
