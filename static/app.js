@@ -79,6 +79,7 @@ $("clipBtn").addEventListener("click", async () => {
       body: JSON.stringify({
         url, start, end,
         format: $("format").value, quality: $("quality").value,
+        edit: collectEdit(),
       }),
     });
     const data = await res.json();
@@ -114,3 +115,50 @@ async function pollJob(jobId) {
   }
 }
 syncFromInputs();
+
+document.querySelectorAll(".tabs button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    $("panel-" + btn.dataset.tab).classList.add("active");
+  });
+});
+for (const [input, label, suffix] of [["videoY","videoYVal","%"],
+    ["subtitleSize","subtitleSizeVal",""], ["subtitleY","subtitleYVal","%"]]) {
+  $(input).addEventListener("input", (e) => { $(label).textContent = e.target.value + suffix; });
+}
+function collectEdit() {
+  return {
+    vertical: $("vertical").checked,
+    center_aspect: $("centerAspect").value,
+    bg_color: $("bgColor").value,
+    video_y: +$("videoY").value,
+    corner: $("corner").value,
+    border_on: $("borderOn").checked,
+    border_color: $("borderColor").value,
+    headline_on: $("headlineOn").checked,
+    headline_text: $("headlineText").value,
+    headline_duration: $("headlineDuration").value,
+    headline_uppercase: $("headlineUppercase").checked,
+    headline_color: $("headlineColor").value,
+    headline_bg: $("headlineBg").value,
+    watermark_on: $("watermarkOn").checked,
+    watermark_text: $("watermarkText").value,
+    watermark_position: $("watermarkPosition").value,
+    watermark_follow_headline: $("watermarkFollow").checked,
+    watermark_color: $("watermarkColor").value,
+    watermark_bg: $("watermarkBg").value,
+    subtitle_on: $("subtitleOn").checked,
+    subtitle_template: $("subtitleTemplate").value,
+    subtitle_uppercase: $("subtitleUppercase").checked,
+    subtitle_size: +$("subtitleSize").value,
+    subtitle_y: +$("subtitleY").value,
+    subtitle_color: $("subtitleColor").value,
+    subtitle_highlight: $("subtitleHighlight").value,
+    source_on: $("sourceOn").checked,
+    source_style: $("sourceStyle").value,
+    source_position: $("sourcePosition").value,
+    source_color: $("sourceColor").value,
+  };
+}

@@ -14,7 +14,7 @@ COPY --from=pot-build --chown=user /opt/bgutil/server /opt/bgutil/server
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY --chown=user app.py README.md start.sh ./
+COPY --chown=user app.py editor.py README.md start.sh ./
 COPY --chown=user templates templates
 COPY --chown=user static static
 RUN mkdir -p clips && chown -R user:user /app && chmod +x start.sh

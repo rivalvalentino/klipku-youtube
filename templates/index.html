@@ -67,6 +67,123 @@
       </div>
 
       <p class="hint">Durasi klip: <strong id="clipDuration">30 detik</strong> (maksimal 10 menit).</p>
+
+      <div class="editor">
+        <h2>Mode Crop / Tampilan Vertikal</h2>
+        <p class="hint">Untuk Shorts, Reels, dan TikTok. Aktifkan yang dibutuhkan, lalu buat klip seperti biasa.</p>
+        <div class="tabs">
+          <button type="button" data-tab="crop" class="active">Crop</button>
+          <button type="button" data-tab="headline">Headline</button>
+          <button type="button" data-tab="watermark">Watermark</button>
+          <button type="button" data-tab="subtitle">Subtitel</button>
+          <button type="button" data-tab="source">Sumber</button>
+        </div>
+
+        <div class="panel active" id="panel-crop">
+          <div class="toggle"><label for="vertical">Kanvas vertikal 9:16 (Background Warna)</label>
+            <input id="vertical" type="checkbox"></div>
+          <div class="grid">
+            <div><label for="centerAspect">Aspek rasio video tengah</label>
+              <select id="centerAspect"><option>1:1</option><option>4:3</option>
+              <option selected>16:9</option></select></div>
+            <div><label for="bgColor">Warna latar</label>
+              <input id="bgColor" type="color" value="#111111"></div>
+            <div><label for="videoY">Posisi video tengah (naik/turun) <span id="videoYVal">43%</span></label>
+              <input id="videoY" type="range" min="0" max="100" value="43"></div>
+            <div><label for="corner">Sudut frame video</label>
+              <select id="corner"><option value="sharp">Tajam</option>
+              <option value="small">Kecil</option><option value="medium">Sedang</option>
+              <option value="large" selected>Besar</option></select></div>
+            <div><label class="check"><input id="borderOn" type="checkbox" checked>
+              Garis bingkai video</label></div>
+            <div><label for="borderColor">Warna bingkai</label>
+              <input id="borderColor" type="color" value="#ffffff"></div>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-headline">
+          <div class="toggle"><label for="headlineOn">Aktifkan Hook Headline</label>
+            <input id="headlineOn" type="checkbox"></div>
+          <label for="headlineText">Teks headline</label>
+          <input id="headlineText" type="text" placeholder="Contoh: INI 3 CONTOH HOOK AGAR MUDAH FYP">
+          <div class="grid">
+            <div><label for="headlineDuration">Durasi tampil</label>
+              <select id="headlineDuration"><option value="3">3 detik</option>
+              <option value="5">5 detik</option><option value="7">7 detik</option>
+              <option value="10">10 detik</option>
+              <option value="full" selected>Full Video</option></select></div>
+            <div><label class="check"><input id="headlineUppercase" type="checkbox" checked>
+              Huruf kapital</label></div>
+            <div><label for="headlineColor">Warna teks</label>
+              <input id="headlineColor" type="color" value="#111111"></div>
+            <div><label for="headlineBg">Warna latar</label>
+              <input id="headlineBg" type="color" value="#ffffff"></div>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-watermark">
+          <div class="toggle"><label for="watermarkOn">Aktifkan Watermark Akun</label>
+            <input id="watermarkOn" type="checkbox"></div>
+          <label for="watermarkText">Teks watermark (nama akun/channel)</label>
+          <input id="watermarkText" type="text" placeholder="@akunmu">
+          <div class="grid">
+            <div><label for="watermarkPosition">Posisi watermark</label>
+              <select id="watermarkPosition"><option value="left">Nempel kiri atas headline</option>
+              <option value="center">Nempel tengah atas headline</option>
+              <option value="right">Nempel kanan atas headline</option></select></div>
+            <div><label class="check"><input id="watermarkFollow" type="checkbox" checked>
+              Durasi mengikuti headline</label></div>
+            <div><label for="watermarkColor">Warna teks</label>
+              <input id="watermarkColor" type="color" value="#ffffff"></div>
+            <div><label for="watermarkBg">Warna latar</label>
+              <input id="watermarkBg" type="color" value="#dc2626"></div>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-subtitle">
+          <div class="toggle"><label for="subtitleOn">Aktifkan Auto Subtitel</label>
+            <input id="subtitleOn" type="checkbox"></div>
+          <p class="hint">Memakai subtitel bawaan/otomatis YouTube, ditampilkan gaya karaoke per kata.
+          Bila video tidak punya subtitel, klip dibuat tanpa subtitel.</p>
+          <div class="grid">
+            <div><label for="subtitleTemplate">Template subtitel</label>
+              <select id="subtitleTemplate">
+              <option value="hormozi" selected>Hormozi 3 Kata (terpopuler)</option>
+              <option value="karaoke">Karaoke Green Box 2 Kata</option>
+              <option value="podcast">Podcast Stack 3 Kata</option></select></div>
+            <div><label class="check"><input id="subtitleUppercase" type="checkbox" checked>
+              Huruf kapital</label></div>
+            <div><label for="subtitleSize">Ukuran subtitel <span id="subtitleSizeVal">44</span></label>
+              <input id="subtitleSize" type="range" min="28" max="72" value="44"></div>
+            <div><label for="subtitleY">Posisi naik/turun <span id="subtitleYVal">60%</span></label>
+              <input id="subtitleY" type="range" min="10" max="90" value="60"></div>
+            <div><label for="subtitleColor">Warna teks</label>
+              <input id="subtitleColor" type="color" value="#ffffff"></div>
+            <div><label for="subtitleHighlight">Warna kata aktif</label>
+              <input id="subtitleHighlight" type="color" value="#ffd400"></div>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-source">
+          <div class="toggle"><label for="sourceOn">Aktifkan Sumber Video (Credit)</label>
+            <input id="sourceOn" type="checkbox"></div>
+          <div class="grid">
+            <div><label for="sourceStyle">Gaya penulisan sumber</label>
+              <select id="sourceStyle"><option value="sumber">Sumber: Channel</option>
+              <option value="credit" selected>Credit: Channel</option>
+              <option value="yt">YT: Channel</option></select></div>
+            <div><label for="sourcePosition">Posisi sumber</label>
+              <select id="sourcePosition"><option value="top-left">Pojok kiri atas</option>
+              <option value="top-center">Atas tengah</option>
+              <option value="top-right">Pojok kanan atas</option>
+              <option value="bottom-left">Pojok kiri bawah</option>
+              <option value="bottom" selected>Bawah tengah</option></select></div>
+            <div><label for="sourceColor">Warna teks</label>
+              <input id="sourceColor" type="color" value="#ffffff"></div>
+          </div>
+          <p class="hint">Nama channel diambil otomatis dari video YouTube-nya.</p>
+        </div>
+      </div>
       <button id="clipBtn" class="primary" type="button">✂ Buat Klip</button>
 
       <div id="progressBox" class="hidden">

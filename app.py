@@ -23,6 +23,8 @@ from flask import Flask, jsonify, render_template, request, send_file
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import download_range_func
 
+import editor
+
 BASE_DIR = Path(__file__).resolve().parent
 CLIP_DIR = BASE_DIR / "clips"
 CLIP_DIR.mkdir(exist_ok=True)
@@ -170,7 +172,8 @@ def set_job(job_id: str, **updates) -> None:
 
 
 def run_clip_job(job_id: str, url: str, start: float, end: float,
-                 fmt: str, quality: str) -> None:
+                 fmt: str, quality: str, edit: dict | None = None) -> None:
+    edit = edit or {}
     try:
         set_job(job_id, status="processing", progress=5,
                 message="Menghubungi YouTube...")
@@ -216,6 +219,13 @@ def run_clip_job(job_id: str, url: str, start: float, end: float,
             "progress_hooks": [progress_hook],
             "merge_output_format": "mp4" if fmt == "mp4" else fmt,
         }
+        if fmt != "mp3" and edit.get("subtitle_on"):
+            options.update({
+                "writesubtitles": True,
+                "writeautomaticsub": True,
+                "subtitleslangs": ["id", "id-orig", "en", "en-orig"],
+                "subtitlesformat": "vtt/best",
+            })
         if fmt == "mp3":
             options["postprocessors"] = [{
                 "key": "FFmpegExtractAudio",
@@ -233,13 +243,38 @@ def run_clip_job(job_id: str, url: str, start: float, end: float,
             title = info.get("title") or "klip-youtube"
 
         produced = sorted(
-            (p for p in CLIP_DIR.glob(f"{job_id}.*") if p.suffix != ".part"),
+            (p for p in CLIP_DIR.glob(f"{job_id}.*")
+             if p.suffix not in {".part", ".vtt", ".srt", ".ass", ".txt"}),
             key=lambda p: p.stat().st_mtime,
             reverse=True,
         )
         if not produced:
             raise RuntimeError("File hasil klip tidak ditemukan setelah proses.")
         result = produced[0]
+        if fmt != "mp3" and any(edit.get(k) for k in (
+                "vertical", "headline_on", "watermark_on", "source_on",
+                "subtitle_on")):
+            set_job(job_id, progress=92,
+                    message="Merender tampilan vertikal dan teks...")
+            subtitle_ass = None
+            if edit.get("subtitle_on"):
+                for vtt in sorted(CLIP_DIR.glob(f"{job_id}.*.vtt")):
+                    cues = editor.parse_vtt(vtt)
+                    ass_path = CLIP_DIR / f"{job_id}.ass"
+                    if editor.make_ass(cues, start, end, edit, ass_path):
+                        subtitle_ass = ass_path
+                        break
+                if subtitle_ass is None:
+                    set_job(job_id, message=(
+                        "Subtitel tidak tersedia untuk video ini, "
+                        "melanjutkan tanpa subtitel..."))
+            rendered = CLIP_DIR / f"{job_id}-hasil{result.suffix}"
+            editor.render_clip(
+                result, rendered, edit,
+                info.get("channel") or info.get("uploader") or "",
+                subtitle_ass, CLIP_DIR)
+            result.unlink(missing_ok=True)
+            result = rendered
         safe_title = re.sub(r"[^\w\- ]+", "", title, flags=re.UNICODE).strip()[:60] or "klip"
         download_name = f"{safe_title} [{format_duration(start)}-{format_duration(end)}]{result.suffix}"
         set_job(
@@ -275,7 +310,7 @@ def health():
     return jsonify(
         ok=True,
         ffmpeg=bool(shutil.which("ffmpeg")),
-        version=5,
+        version=6,
         youtube_cookies=bool(
             os.environ.get("YOUTUBE_COOKIES") or os.environ.get("YOUTUBE_COOKIES_B64")
         ),
@@ -322,6 +357,7 @@ def api_clip():
     if fmt not in {"mp4", "webm", "mp3"}:
         return jsonify(error="Format harus MP4, WebM, atau MP3."), 400
     quality = str(data.get("quality") or "720")
+    edit = data.get("edit") if isinstance(data.get("edit"), dict) else {}
 
     job_id = uuid.uuid4().hex[:16]
     with jobs_lock:
@@ -330,7 +366,7 @@ def api_clip():
             "message": "Antre...", "created_at": time.time(),
         }
     thread = threading.Thread(
-        target=run_clip_job, args=(job_id, url, start, end, fmt, quality),
+        target=run_clip_job, args=(job_id, url, start, end, fmt, quality, edit),
         daemon=True,
     )
     thread.start()
