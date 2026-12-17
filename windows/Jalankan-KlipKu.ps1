@@ -67,7 +67,11 @@ try {
 
     # FFmpeg lama yang rusak/tidak lengkap dibuang dan diunduh ulang.
     if (Test-Path $Ffmpeg) {
-        try { & $Ffmpeg -version *> $null; $FfmpegOk = ($LASTEXITCODE -eq 0) }
+        try {
+            $Ver = (& $Ffmpeg -version 2>$null | Select-Object -First 1)
+            # Build master (versi N-...) diganti rilis stabil.
+            $FfmpegOk = ($LASTEXITCODE -eq 0) -and ($Ver -notmatch "version N-")
+        }
         catch { $FfmpegOk = $false }
         if (-not $FfmpegOk) {
             Write-Step "FFmpeg lama tidak bisa jalan, mengunduh ulang"
@@ -79,7 +83,7 @@ try {
         Write-Step "Mengunduh FFmpeg (sekali saja, sekitar 80 MB)"
         $FfmpegZip = Join-Path $Tools "ffmpeg.zip"
         $FfmpegExtract = Join-Path $Tools "ffmpeg-extract"
-        Get-File "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" $FfmpegZip
+        Get-File "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" $FfmpegZip
         Expand-Archive -Path $FfmpegZip -DestinationPath $FfmpegExtract -Force
         $Found = Get-ChildItem -Path $FfmpegExtract -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
         if (-not $Found) { throw "ffmpeg.exe tidak ditemukan di paket unduhan." }
