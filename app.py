@@ -131,7 +131,7 @@ def base_ydl_options() -> dict:
         "force_ipv4": True,
         "extractor_args": {
             "youtube": {
-                "player_client": ["mweb"],
+                "player_client": ["mweb", "tv", "web_safari", "tv_downgraded", "android_vr"],
             }
         },
     }
@@ -275,7 +275,7 @@ def health():
     return jsonify(
         ok=True,
         ffmpeg=bool(shutil.which("ffmpeg")),
-        version=4,
+        version=5,
         youtube_cookies=bool(
             os.environ.get("YOUTUBE_COOKIES") or os.environ.get("YOUTUBE_COOKIES_B64")
         ),
